@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>霍尔木兹海峡船舶监控</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -45,34 +47,27 @@
             line-height: 1.5;
         }
         
-        .map-wrapper {
-            position: relative;
+        #map {
             width: 100%;
-            height: calc(100vh - 200px);
-            min-height: 500px;
+            height: calc(100vh - 280px);
+            min-height: 400px;
             background: #0d1117;
-        }
-        
-        .map-wrapper iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
         }
         
         .stats-bar {
             display: flex;
             background: #161b22;
             border-top: 1px solid #30363d;
-            padding: 12px 0;
         }
         .stat-item {
             flex: 1;
             text-align: center;
+            padding: 12px 0;
             border-right: 1px solid #30363d;
         }
         .stat-item:last-child { border: none; }
         .stat-value {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: #3fb950;
         }
@@ -82,29 +77,50 @@
             margin-top: 4px;
         }
         
-        .fallback-links {
+        .quick-links {
             padding: 16px;
             background: #161b22;
             border-top: 1px solid #30363d;
         }
-        .fallback-links h3 {
+        .quick-links h3 {
             font-size: 14px;
             margin-bottom: 12px;
+            color: #8b949e;
+        }
+        .link-row {
+            display: flex;
+            gap: 8px;
         }
         .link-btn {
-            display: block;
-            padding: 12px 16px;
+            flex: 1;
+            padding: 12px;
             background: #238636;
             color: #fff;
             text-decoration: none;
             border-radius: 8px;
             text-align: center;
-            font-size: 14px;
-            margin-bottom: 8px;
+            font-size: 13px;
         }
-        .link-btn.secondary {
-            background: #21262d;
-            border: 1px solid #30363d;
+        
+        .leaflet-container {
+            background: #0d1117;
+        }
+        .leaflet-popup-content-wrapper {
+            background: #161b22;
+            color: #e6edf3;
+        }
+        .leaflet-popup-tip {
+            background: #161b22;
+        }
+        
+        /* 自定义标记 */
+        .custom-icon {
+            background: #ff6b6b;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
     </style>
 </head>
@@ -122,15 +138,7 @@
         </div>
     </div>
     
-    <div class="map-wrapper">
-        <!-- 使用 VesselFinder Embed -->
-        <iframe 
-            src="https://www.vesselfinder.com/?lat=26.5&lon=56.5&zoom=8&width=100%&height=100%"
-            allow="geolocation"
-            loading="lazy"
-            title="VesselFinder Ship Tracking">
-        </iframe>
-    </div>
+    <div id="map"></div>
     
     <div class="stats-bar">
         <div class="stat-item">
@@ -147,14 +155,63 @@
         </div>
     </div>
     
-    <div class="fallback-links">
-        <h3>📌 备用查看方式</h3>
-        <a href="https://www.vesselfinder.com/?lat=26.5&lon=56.5&zoom=8" target="_blank" class="link-btn">
-            🌐 在 VesselFinder 查看（推荐）
-        </a>
-        <a href="https://www.marinetraffic.com/en/ais/highlat/highlat/9/26.5/56.5/zh" target="_blank" class="link-btn secondary">
-            🌐 在 MarineTraffic 查看
-        </a>
+    <div class="quick-links">
+        <h3>🌐 实时船舶追踪</h3>
+        <div class="link-row">
+            <a href="https://www.marinetraffic.com/en/ais/highlat/highlat/9/26.5/56.5/zh" target="_blank" class="link-btn">
+                MarineTraffic
+            </a>
+            <a href="https://www.vesselfinder.com/?lat=26.5&lon=56.5&zoom=8" target="_blank" class="link-btn">
+                VesselFinder
+            </a>
+        </div>
     </div>
+    
+    <script>
+        // 初始化地图 - 霍尔木兹海峡位置
+        const map = L.map('map').setView([26.5, 56.5], 8);
+        
+        // 使用深色地图样式
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // 霍尔木兹海峡标记
+        const hormuzMarker = L.marker([26.5, 56.5], {
+            icon: L.divIcon({
+                className: 'custom-icon',
+                html: '<div style="background:#ff6b6b;border-radius:50%;width:20px;height:20px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            })
+        }).addTo(map);
+        
+        hormuzMarker.bindPopup(`
+            <div style="color:#333;padding:4px;">
+                <strong>霍尔木兹海峡</strong><br>
+                <span style="font-size:12px;">26.5°N, 56.5°E</span><br>
+                <a href="https://www.marinetraffic.com" target="_blank" style="color:#238636;">查看实时船舶</a>
+            </div>
+        `);
+        
+        // 添加海峡区域标注
+        L.polygon([
+            [26.0, 55.5],
+            [26.0, 57.5],
+            [27.0, 57.5],
+            [27.0, 55.5]
+        ], {
+            color: '#ffa657',
+            fillColor: '#ffa657',
+            fillOpacity: 0.1
+        }).addTo(map).bindPopup('霍尔木兹海峡区域');
+        
+        // 波斯湾入口
+        L.marker([26.0, 55.0]).addTo(map).bindPopup('<div style="color:#333"><strong>波斯湾入口</strong></div>');
+        
+        // 阿曼湾出口
+        L.marker([26.5, 58.0]).addTo(map).bindPopup('<div style="color:#333"><strong>阿曼湾出口</strong></div>');
+    </script>
 </body>
 </html>
