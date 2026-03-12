@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霍尔木兹海峡船舶监控</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            min-height: 100vh;
+            color: #e6edf3;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a3a5c 0%, #161b22 100%);
+            padding: 16px;
+            border-bottom: 1px solid #30363d;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            color: #8b949e;
+            font-size: 13px;
+        }
+        
+        .location-info {
+            background: #161b22;
+            padding: 14px 16px;
+            border-bottom: 1px solid #30363d;
+        }
+        .location-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .location-desc {
+            color: #8b949e;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: calc(100vh - 180px);
+            min-height: 500px;
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .stats-bar {
+            display: flex;
+            background: #161b22;
+            border-top: 1px solid #30363d;
+            padding: 12px 0;
+        }
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            border-right: 1px solid #30363d;
+        }
+        .stat-item:last-child { border: none; }
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #3fb950;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚢 霍尔木兹海峡船舶监控</h1>
+        <div class="subtitle">Strait of Hormuz - 实时AIS数据</div>
+    </div>
+    
+    <div class="location-info">
+        <div class="location-name">📍 霍尔木兹海峡</div>
+        <div class="location-desc">
+            连接波斯湾与阿曼湾的战略航道，全球约20%的石油运输通过此处。
+            坐标: 26.5°N, 56.5°E | 宽度: 21-60海里
+        </div>
+    </div>
+    
+    <div class="map-container">
+        <!-- MarineTraffic Map Widget -->
+        <iframe 
+            src="https://www.marinetraffic.com/en/ais/highlat/highlat/9/26.5/56.5/zh"
+            allow="geolocation"
+            loading="lazy"
+            title="MarineTraffic Ship Tracking">
+        </iframe>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value">~150+</div>
+            <div class="stat-label">日均船只</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">21-60</div>
+            <div class="stat-label">海里宽度</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">2000万</div>
+            <div class="stat-label">桶/日石油</div>
+        </div>
+    </div>
+    
+    <script>
+        // 刷新页面保持最新数据
+        function refreshMap() {
+            const iframe = document.querySelector('iframe');
+            iframe.src = iframe.src;
+        }
+        
+        // 每5分钟自动刷新
+        setInterval(refreshMap, 300000);
+    </script>
+</body>
+</html>
